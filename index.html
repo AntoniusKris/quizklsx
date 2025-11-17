@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Quiz Kelas X</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f5f5f5; padding:20px; }
+    .container { background:white; padding:20px; border-radius:10px; max-width:800px; margin:auto; }
+    h2 { margin-top:30px; }
+    .question { margin-bottom:20px; }
+    .options label { display:block; margin-left:15px; }
+    button { margin-top:20px; padding:10px 20px; font-size:16px; }
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+<h1>QUIZ – KELAS X</h1>
+<p><b>Name:</b> <input id="studentName" type="text" /></p>
+<p><b>Class:</b> <input id="studentClass" type="text" /></p>
+<button onclick="startQuiz()">Start Quiz</button>
+
+<div id="quizSection" class="hidden">
+
+<h2>Recount Text</h2>
+<p><b>Watching a Volleyball Match</b></p>
+<p>Yesterday afternoon, I went to the Sports Hall to watch a Pro Liga volleyball match. The place was very crowded, and many fans were cheering loudly. I was sitting near the front row, so I could see the players clearly.</p>
+<p>The match began with high energy. Both teams played fast and strong. In the middle of the first set, one of the players from my favorite team fell while she was jumping. She was holding her ankle, but she stood up again and continued the game. Everyone was watching her closely because she looked hurt.</p>
+<p>Even though she tried her best, my team lost the second set. During the break, the coach was talking to her, and she was shaking her head, saying she wanted to keep playing. When the third set started, she was still playing, and the rally became very intense. The crowd was shouting and clapping nonstop.</p>
+<p>In the end, her team lost the match by a close score. Even though they lost, the audience gave a big applause for her bravery. I went home feeling proud because I saw how hard the players fought until the end.</p>
+
+<h2>Multiple Choice Questions</h2>
+
+<div id="mcqArea"></div>
+
+<h2>Essay Question</h2>
+<p><b>Describe this person in 4 sentences!</b></p>
+<img src="https://www.rollingstone.com/wp-content/uploads/2023/06/Jennie-Leaves-Blackpink-Show-Mid-Set-2.jpg" width="300" />
+<br><br>
+<textarea id="essay" rows="6" style="width:100%;"></textarea>
+
+<button onclick="submitQuiz()">Submit</button>
+
+<div id="result"></div>
+</div>
+
+<script>
+const questions = [
+  {q:"Where did the writer watch the match?", o:["At the school yard","In the Sports Hall","In the stadium parking lot","At her friend’s house","In the gym classroom"], a:1},
+  {q:"When did the writer watch the match?", o:["Last night","This morning","Yesterday afternoon","Two days ago","Last weekend"], a:2},
+  {q:"Why did the crowd become worried in the first set?", o:["The coach became angry","The referee stopped the game","A player fell and hurt her ankle","The lights turned off suddenly","The ball rolled out of the court"], a:2},
+  {q:"The phrase 'she looked hurt' means the player…", o:["was angry","was tired","was injured","was confused","was surprised"], a:2},
+  {q:"What was the coach doing during the break?", o:["He was shouting at the referee","He was fixing the scoreboard","He was talking to the injured player","He was cleaning the court","He was leaving the arena"], a:2},
+  {q:"What can we infer about the injured player?", o:["She wanted to give up","She refused to continue","She wanted to keep playing","She ignored her team","She didn’t care about the game"], a:2},
+  {q:"How was the rally in the third set?", o:["Very slow","Very simple","Not exciting","Very intense","Completely silent"], a:3},
+  {q:"What happened at the end of the match?", o:["The writer’s team won easily","The match ended early","The opponent surrendered","The writer’s team lost by a close score","The referee canceled the game"], a:3},
+  {q:"Why did the audience clap loudly even though the team lost?", o:["They liked the referee","They were leaving the hall","They respected the player’s bravery","They wanted a photo session","They supported the other team"], a:2},
+  {q:"How did the writer feel after the event?", o:["Angry at the coach","Proud of the players","Bored because the match was slow","Disappointed with the crowd","Afraid of the loud noise"], a:1}
+];
+
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ let j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } }
+
+function startQuiz(){
+  document.getElementById("quizSection").classList.remove("hidden");
+  loadMCQ();
+}
+
+function loadMCQ(){
+  let qs=[...questions];
+  shuffle(qs);
+  let html="";
+  qs.forEach((item,idx)=>{
+    let opts=[...item.o];
+    const correct=item.a;
+    shuffle(opts);
+    html += `<div class='question'><p><b>${idx+1}. ${item.q}</b></p>`;
+    opts.forEach(o=>{
+      html += `<label><input type='radio' name='q${idx}' value='${o}'> ${o}</label>`;
+    });
+    html += `</div>`;
+  });
+  document.getElementById("mcqArea").innerHTML = html;
+}
+
+function submitQuiz(){
+  const name = document.getElementById("studentName").value;
+  const className = document.getElementById("studentClass").value;
+  const radios = document.querySelectorAll("input[type='radio']:checked");
+  let mcqAnswers = [];
+  radios.forEach(r => mcqAnswers.push(r.value));
+  const essay = document.getElementById("essay").value;
+
+  fetch("https://script.google.com/macros/s/AKfycbzaITIcv2WPsSXy1XeIpxIZFOWn7Vjacm8DfDxJaTpAJVpebV3EsNnlrgThTxFS4_ed/exec", {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, className, mcqAnswers, essay })
+  });
+
+  document.getElementById("result").innerHTML = `<p><b>Your answers have been submitted.</b></p>`;
+}
+</script>
+
+</div>
+</body>
+</html>
